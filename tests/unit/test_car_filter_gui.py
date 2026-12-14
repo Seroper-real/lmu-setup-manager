@@ -343,9 +343,27 @@ def test_nav_carfilter_before_mapping_in_bottom_nav():
     m = re.search(r"navBottom\.innerHTML\s*=(.*?)bindNavItemClicks\(navBottom\)", APP_JS, re.S)
     assert m
     views = re.findall(r'view:\s*"(\w+)"', m.group(1))
-    assert views == ["carfilter", "mapping", "settings"]
+    assert views == ["carfilter", "assignments", "mapping", "settings"]
     assert "icon: ICONS.navCarFilter" in m.group(1) and 't("navCarFilter")' in m.group(1)
     assert re.search(r"^  navCarFilter: `<svg", APP_JS, re.M)
+
+
+def test_assignments_view_sits_directly_below_the_car_filter():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    assert html.index('id="view-carfilter"') < html.index('id="view-assignments"') < html.index('id="view-mapping"')
+    m = re.search(r"navBottom\.innerHTML\s*=(.*?)bindNavItemClicks\(navBottom\)", APP_JS, re.S)
+    assert 'icon: ICONS.navAssignments' in m.group(1) and 't("navAssignments")' in m.group(1)
+    assert re.search(r"^  navAssignments: `<svg", APP_JS, re.M)
+
+
+@pytest.mark.parametrize("key", [
+    "navAssignments", "assignmentsTitle", "assignmentsDesc", "assignmentsEmptyText",
+    "assignmentDeleteConfirmBody", "assignmentDeletedToast", "assignmentUnresolvableError",
+    "moveButton", "moveDialogTitle", "moveSaveButton", "moveConflictError",
+])
+def test_assignment_and_move_strings_exist_in_both_languages(key):
+    i18n = (WEB / "i18n.js").read_text(encoding="utf-8")
+    assert i18n.count(f"    {key}:") >= 2, key
 
 
 def test_view_container_in_index_html_before_mapping():

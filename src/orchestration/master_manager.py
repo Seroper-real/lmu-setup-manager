@@ -46,8 +46,13 @@ class MasterManager:
         on_progress: Optional[ProgressCallback] = None,
         cancel_event: Optional[threading.Event] = None,
         unmatched: Optional[UnmatchedTracker] = None,
+        pins_provider: Optional[Callable[[str], tuple[Optional[str], Optional[str]]]] = None,
     ) -> None:
         self.download_manager = download_manager
+        # setup id -> (pinned_track, pinned_car) from this machine's installed-setups
+        # DB (the GUI's "move setup" action), or None when there is no such DB.
+        # Called on the producer thread only (the sqlite connection is bound to it).
+        self.pins_provider = pins_provider
         # Used for list_setups() on the producer thread, and by the workers too when
         # no factory is given (a mock is safe to share; the real SDK is not).
         self.dropbox_client = dropbox_client
@@ -178,6 +183,10 @@ class MasterManager:
             log.warning(f"No download produced for {setup.id}. Skipping.")
             return
 
+        # The package about to be built records this machine's own track/car
+        # re-assignment, so a SLAVE installs the setup where the publisher put it.
+        self._record_publish_override(setup)
+
         # Runs on the producer thread, before the package is handed to the pool:
         # the worker's _cleanup may delete original_zip as soon as it is submitted.
         self._before_publish(setup, original_zip)
@@ -186,6 +195,19 @@ class MasterManager:
         slots.acquire()
         siblings: list[RemoteSetup] = self._sibling_shares(setup, remote)
         pending.append((setup, pool.submit(self._publish, setup, existing, original_zip, slots, siblings)))
+
+    def _record_publish_override(self, setup: Setup) -> None:
+        if self.pins_provider is None:
+            return
+        pinned_track, pinned_car = self.pins_provider(setup.id)
+        override: dict[str, str] = {}
+        if pinned_track:
+            override["track"] = pinned_track
+        if pinned_car:
+            override["car"] = pinned_car
+        setup.publish_override = override or None
+        if override:
+            log.info(f"  Publishing with local re-assignment: {override}")
 
     def _on_share_up_to_date(self, setup: Setup, existing: RemoteSetup, current_path: str) -> None:
         """Hook for subclasses (see orchestration.dual_manager.DualManager): called
@@ -361,7 +383,7 @@ class MasterManager:
                     continue
                 seen.add(svm.name)
                 zf.write(svm, arcname=svm.name)
-            zf.writestr(METADATA_FILENAME, json.dumps(setup.data))
+            zf.writestr(METADATA_FILENAME, json.dumps(setup.metadata_payload))
 
     def _cleanup(self, original_zip: Optional[Path], extraction_path: Optional[Path], package_path: Optional[Path]) -> None:
         if extraction_path and Path(extraction_path).exists():

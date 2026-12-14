@@ -1,7 +1,7 @@
 import argparse, logging, os, sys, threading
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
 from core.progress import ProgressCallback, ProgressEvent, ProgressKind
 
@@ -201,6 +201,14 @@ def run_full(
     _emit(ProgressEvent(ProgressKind.FINISH, "Download completed", unmatched=unmatched.serialize()))
 
 
+def _existing_db_pins_provider() -> Optional[Callable[[str], tuple[Optional[str], Optional[str]]]]:
+    from core.config import DB_PATH
+    if not Path(DB_PATH).exists():
+        return None
+    from domain.setup_db import SetupDb
+    return SetupDb().fetch_pins
+
+
 def run_master(
     log: logging.Logger,
     *,
@@ -216,8 +224,13 @@ def run_master(
 
     download_manager = DownloadManager(database=None, client=build_track_titan_client(), cancel_event=cancel_event)
     dropbox_client = build_dropbox_client()
+    # MASTER keeps no DB of its own, but this machine may hold one from earlier
+    # full/dual/slave runs: read-only use, to carry the "move setup" re-assignments
+    # of its setups into the published metadata. Never created just for this.
+    pins_provider = _existing_db_pins_provider()
     # The factory gives each upload worker its own client instead of sharing one.
     MasterManager(
+        pins_provider=pins_provider,
         download_manager=download_manager,
         dropbox_client=dropbox_client,
         client_factory=build_dropbox_client,

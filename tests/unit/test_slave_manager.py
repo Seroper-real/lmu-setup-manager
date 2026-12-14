@@ -70,6 +70,7 @@ def sm(mocker, tmp_path):
     setup_manager.track_manager.get_official_track_name.side_effect = lambda track: track
     database = MagicMock()
     database.fetch_installed_go_setup.return_value = None
+    database.fetch_pins.return_value = (None, None)
     return SlaveManager(dropbox_client=dbx, setup_manager=setup_manager, database=database), dbx, setup_manager, database, tmp_path
 
 
@@ -396,3 +397,38 @@ def test_a_shared_unmatched_tracker_can_be_injected(mocker, tmp_path):
 
     assert manager.unmatched is tracker
     assert tracker.serialize() == {"tracks": ["Imola"], "cars": []}
+
+
+def _download_with_override(override):
+    def _download(path_lower, local_path):
+        local = Path(local_path)
+        local.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(local, "w") as zf:
+            zf.writestr("a.svm", b"svm")
+            zf.writestr(".metadata.json", json.dumps({**_meta(), "hymoOverride": override}))
+        return local
+    return _download
+
+
+def test_publisher_track_reassignment_counts_as_matched(sm):
+    """The API's own track no longer resolves, but the package names an official one."""
+    manager, dbx, setup_manager, database, tmp = sm
+    database.is_installed_last_version.return_value = False
+    setup_manager.track_manager.get_track_folder_name.side_effect = lambda track: None
+    dbx.download_to.side_effect = _download_with_override({"track": "Fuji"})
+
+    manager._process(_remote())
+
+    setup_manager.install_setup.assert_called_once()
+    assert not manager.unmatched.serialize()
+
+
+def test_without_a_reassignment_an_unresolvable_track_is_still_skipped(sm):
+    manager, dbx, setup_manager, database, tmp = sm
+    database.is_installed_last_version.return_value = False
+    setup_manager.track_manager.get_track_folder_name.side_effect = lambda track: None
+    dbx.download_to.side_effect = _fake_download
+
+    manager._process(_remote())
+
+    setup_manager.install_setup.assert_not_called()

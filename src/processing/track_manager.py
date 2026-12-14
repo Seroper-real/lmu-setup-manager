@@ -72,6 +72,11 @@ class TrackManager:
                 return entry["lmu_folder"]
         return name
 
+    def get_folder_for_official_name(self, name: str) -> str:
+        """Physical LMU folder for an official track `name` as offered by
+        get_known_track_names() (public wrapper of _folder_for_known_name)."""
+        return self._folder_for_known_name(name)
+
     def get_track_folder_name(self, track: Optional[str]) -> str | None:
         # Physical LMU folder identity (lmu_folder) - used to compute the
         # installation path. First-match-wins: file-derived patterns first,

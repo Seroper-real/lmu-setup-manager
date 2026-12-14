@@ -182,6 +182,7 @@ def sm(mocker, tmp_path):
     setup_manager.track_manager.get_track_folder_name.side_effect = lambda t: t
     setup_manager.track_manager.get_official_track_name.side_effect = lambda t: t
     database = MagicMock()
+    database.fetch_pins.return_value = (None, None)
     database.is_installed_last_version.return_value = False
     dbx.download_to.side_effect = _download
     return SlaveManager(dropbox_client=dbx, setup_manager=setup_manager, database=database), dbx, setup_manager

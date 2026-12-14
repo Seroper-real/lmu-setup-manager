@@ -24,6 +24,14 @@ const state = {
   manualMappings: [],
   mappingSearch: "",
   mappingPage: 0,
+  // "Assegnazioni manuali" view: one row per installed setup carrying a local
+  // track/car re-assignment rule (created by the setups tab's "Sposta" action).
+  // Refetched on every visit; search/pagination are client-side like the mapping tab.
+  manualAssignments: [],
+  assignmentsSearch: "",
+  assignmentsPage: 0,
+  // { setupId, label } | null - confirm dialog for deleting a rule.
+  assignmentDeleteTarget: null,
   // "Cars to download" section of the mapping tab: mirrors api.get_car_filter()
   // ({all, selected, cars:[{name, carClass}]}) plus the section's own search box;
   // `loaded` stays false until get_car_filter() succeeds (controls disabled).
@@ -68,6 +76,10 @@ const state = {
   // track and a car in the same entry), populated from the {tracks, cars}
   // payload by openUnmatchedModal(), else null.
   unmatchedTarget: null,
+  // "Move setup" dialog, opened from an installed HYMO setup's row. Holds
+  // { setupId, car, track, fileNames, selectedTrack, selectedCar, busy, error }
+  // (selected* start at the setup's current official track/car), else null.
+  moveTarget: null,
   deleteTarget: null,
   // Settings > Danger Zone confirm/busy dialog. { kind: "dropbox" | "factory" }
   // while open, else null. dangerCountdown gates the confirm button (ticks down
@@ -125,12 +137,14 @@ const ICONS = {
   navSetups: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"></rect><path d="M8 2.5v3M16 2.5v3M3.5 9.5h17"></path></svg>`,
   navDownload: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M8 11l4 4 4-4"></path><path d="M4.5 16v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V16"></path></svg>`,
   navUpload: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17.5v-11M8 10l4-4 4 4"></path><path d="M4.5 16v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V16"></path></svg>`,
+  navAssignments: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v2"></path><path d="M13 17h8"></path><path d="m18 14 3 3-3 3"></path><path d="M3 18a2 2 0 0 0 2 2h5"></path></svg>`,
   navCarFilter: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V12l2-5h10l2 5v4"></path><path d="M3 16h18v2H3z"></path><circle cx="7.5" cy="13.5" r="0.6"></circle><circle cx="16.5" cy="13.5" r="0.6"></circle></svg>`,
   navMapping: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h11M11 5l3 3-3 3"></path><path d="M20 16H9M13 13l-3 3 3 3"></path></svg>`,
   uploadCloud: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-neutral-500)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-8.97A5.5 5.5 0 0 1 17.3 8.1 4 4 0 0 1 17 16"></path><path d="M12 12v6.5M9.5 14.5 12 12l2.5 2.5"></path></svg>`,
   navSettings: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 3.5v2.4M12 18.1v2.4M4.9 6.3l1.7 1.7M17.4 16l1.7 1.7M3.5 12H6M18 12h2.5M4.9 17.7l1.7-1.7M17.4 8l1.7-1.7"></path></svg>`,
   search: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-neutral-500)" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M20 20l-4.35-4.35"></path></svg>`,
   chevron: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>`,
+  move: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>`,
   folder: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"></path></svg>`,
   folderBrowse: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path></svg>`,
   hotlap: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.5v-7l6.3 3.5-6.3 3.5Z"></path></svg>`,
@@ -298,6 +312,10 @@ async function refreshInstalled() {
 // Unlike refreshInstalled (server-side search), the mapping tab's row set is
 // small and fetched whole every visit; renderMappingView() does search/sort/
 // pagination client-side over it.
+async function refreshAssignments() {
+  state.manualAssignments = await api().list_manual_assignments();
+}
+
 async function refreshMappings() {
   state.manualMappings = await api().list_manual_mappings();
 }
@@ -428,6 +446,7 @@ function render() {
   renderSetupsView();
   renderDownloadView();
   renderUploadView();
+  renderAssignmentsView();
   renderCarFilterView();
   renderMappingView();
   renderSettingsView();
@@ -461,6 +480,8 @@ function goToView(target) {
     ensureUploadOptions().then(() => renderUploadView());
   } else if (state.view === "mapping") {
     refreshMappings().then(() => renderMappingView());
+  } else if (state.view === "assignments") {
+    refreshAssignments().then(() => renderAssignmentsView());
   } else if (state.view === "carfilter") {
     refreshCarFilter().then(() => renderCarFilterView());
   }
@@ -516,6 +537,7 @@ function renderSidebar() {
     `<div class="hr"></div>` +
     renderNavItemsHtml([
       { view: "carfilter", icon: ICONS.navCarFilter, label: t("navCarFilter") },
+      { view: "assignments", icon: ICONS.navAssignments, label: t("navAssignments") },
       { view: "mapping", icon: ICONS.navMapping, label: t("navMapping") },
       { view: "settings", icon: ICONS.navSettings, label: t("navSettings") },
     ]);
@@ -621,6 +643,24 @@ function renderSetupsView() {
     });
   });
 
+  el.querySelectorAll("[data-move-setup]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await ensureUploadOptions();
+      state.uploadOpenDropdown = null;
+      state.moveTarget = {
+        setupId: btn.dataset.moveSetup,
+        car: btn.dataset.car,
+        track: btn.dataset.track,
+        fileNames: JSON.parse(btn.dataset.files || "[]"),
+        selectedTrack: btn.dataset.track,
+        selectedCar: btn.dataset.car,
+        busy: false,
+        error: null,
+      };
+      renderModals();
+    });
+  });
+
   el.querySelectorAll("[data-delete-setup]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.deleteTarget = {
@@ -705,7 +745,18 @@ function renderCarGroup(group, carGroup) {
   const totalCount = carGroup.types.reduce((n, ty) => n + ty.setups.length, 0);
 
   const rowsHtml = carGroup.types
-    .flatMap((ty) => ty.setups.map((s, i) => renderSetupEntry(s, group, ty, i === 0)))
+    .flatMap((ty) => ty.setups.map((s) => renderSetupEntry(s, group, ty)))
+    .join("");
+
+  // "Delete all <type> setups of this car", one button per type that has more
+  // than one setup - lives on the car's own header row, not on its first setup.
+  const bulkDeleteButtons = carGroup.types
+    .filter((ty) => ty.setups.length > 1)
+    .map((ty) => `
+      <span class="tooltip">
+        <button type="button" class="btn btn-ghost text-danger" data-delete-type-ids="${escapeHtml(JSON.stringify(ty.setups.map((x) => x.setupId)))}" data-delete-type="${escapeHtml(ty.type)}" data-car="${escapeHtml(carGroup.car)}" data-track="${escapeHtml(group.track)}">${ICONS.trash}</button>
+        <span class="tooltip-text">${escapeHtml(tFn("deleteGroupButtonTooltip", ty.type))}</span>
+      </span>`)
     .join("");
 
   const classLogo = carGroup.carClass
@@ -720,7 +771,10 @@ function renderCarGroup(group, carGroup) {
           ${classLogo}
           <span class="car">${escapeHtml(carGroup.car)}</span>
         </button>
-        <span class="tag tag-outline group-count">${totalCount}</span>
+        <div class="track-group-actions">
+          ${bulkDeleteButtons}
+          <span class="tag tag-outline group-count">${totalCount}</span>
+        </div>
       </div>
       ${expanded ? `<div class="setup-types">${rowsHtml}</div>` : ""}
     </div>
@@ -734,22 +788,16 @@ function renderCarGroup(group, carGroup) {
 // header) since most cars only ever have one setup per type, which made a
 // dedicated header row mostly empty space; the redundant per-type count that
 // used to sit next to it is gone for the same reason. When a type has more
-// than one setup (e.g. multiple HYMO variants), the first entry also carries
-// a "delete all of this type" button, distinct from its own per-entry delete.
-function renderSetupEntry(s, group, ty, isFirst) {
+// than one setup (e.g. multiple HYMO variants), the car's header row carries a
+// "delete all of this type" button (see renderCarGroup), distinct from the
+// per-entry delete here.
+function renderSetupEntry(s, group, ty) {
   const entryExpanded = state.expandedCars.has(s.setupId);
   const badge = `<span class="tag tag-outline">${escapeHtml(ty.type)}</span>`;
 
   const files = (s.fileNames || [])
     .map((name) => `<div class="setup-file">${escapeHtml(name)}</div>`)
     .join("");
-
-  const bulkDeleteButton = isFirst && ty.setups.length > 1
-    ? `<span class="tooltip">
-         <button type="button" class="btn btn-ghost text-danger" data-delete-type-ids="${escapeHtml(JSON.stringify(ty.setups.map((x) => x.setupId)))}" data-delete-type="${escapeHtml(ty.type)}" data-car="${escapeHtml(s.car)}" data-track="${escapeHtml(group.track)}">${ICONS.trash}</button>
-         <span class="tooltip-text">${escapeHtml(tFn("deleteGroupButtonTooltip", ty.type))}</span>
-       </span>`
-    : "";
 
   return `
     <div class="setup-entry">
@@ -764,7 +812,12 @@ function renderSetupEntry(s, group, ty, isFirst) {
         ${s.hotlapLink
           ? `<a class="btn btn-ghost" href="#" data-open-link="${escapeHtml(s.hotlapLink)}" title="${escapeHtml(t("hotlapTitle"))}">${ICONS.hotlap}${escapeHtml(t("hotlapLabel"))}</a>`
           : ""}
-        ${bulkDeleteButton}
+        ${s.setupType === "HYMO"
+          ? `<span class="tooltip">
+               <button type="button" class="btn btn-ghost" data-move-setup="${escapeHtml(s.setupId)}" data-car="${escapeHtml(s.car)}" data-track="${escapeHtml(group.track)}" data-files="${escapeHtml(JSON.stringify(s.fileNames || []))}">${ICONS.move}</button>
+               <span class="tooltip-text">${escapeHtml(t("moveButton"))}</span>
+             </span>`
+          : ""}
         <span class="tooltip">
           <button type="button" class="btn btn-ghost text-danger" data-delete-setup="${escapeHtml(s.setupId)}" data-car="${escapeHtml(s.car)}" data-track="${escapeHtml(group.track)}">${ICONS.trash}</button>
           <span class="tooltip-text">${escapeHtml(t("deleteButton"))}</span>
@@ -1721,6 +1774,130 @@ function renderCarFilterView() {
   renderCarFilterSection();
 }
 
+// Client-side search/paginate over state.manualAssignments (same shape as
+// getMappingViewModel for the manual-mapping tab).
+function getAssignmentsViewModel() {
+  const search = state.assignmentsSearch.trim().toLowerCase();
+  const filtered = state.manualAssignments.filter((row) =>
+    !search || [row.title, row.car, row.track, row.originalCar, row.originalTrack]
+      .some((v) => (v || "").toLowerCase().includes(search))
+  );
+  const pageCount = Math.max(1, Math.ceil(filtered.length / MAPPING_PAGE_SIZE));
+  const page = Math.min(state.assignmentsPage, pageCount - 1);
+  const pageRows = filtered.slice(page * MAPPING_PAGE_SIZE, page * MAPPING_PAGE_SIZE + MAPPING_PAGE_SIZE);
+  return { filtered, pageCount, page, pageRows };
+}
+
+// "<original> → <assigned>" for a part the rule changed, just the value otherwise.
+function renderAssignmentChange(original, current, pinned) {
+  if (!pinned) return escapeHtml(current);
+  return `<span class="meta">${escapeHtml(original || "—")}</span> → <strong>${escapeHtml(current)}</strong>`;
+}
+
+function renderAssignmentsView() {
+  const el = document.getElementById("view-assignments");
+  if (!el) return;
+
+  const { filtered, pageCount, page, pageRows } = getAssignmentsViewModel();
+  state.assignmentsPage = page;
+
+  const rowsHtml = pageRows
+    .map(
+      (row) => `
+        <tr>
+          <td>${escapeHtml(row.title || row.setupId)}</td>
+          <td>${renderAssignmentChange(row.originalCar, row.car, row.carPinned)}</td>
+          <td>${renderAssignmentChange(row.originalTrack, row.track, row.trackPinned)}</td>
+          <td>${row.fileCount}</td>
+          <td class="mapping-actions-col">
+            <span class="tooltip">
+              <button type="button" class="btn btn-ghost text-danger" data-delete-assignment="${escapeHtml(row.setupId)}" data-delete-assignment-label="${escapeHtml(`${row.car} - ${row.track}`)}">${ICONS.trash}</button>
+              <span class="tooltip-text">${escapeHtml(t("assignmentDeleteTooltip"))}</span>
+            </span>
+          </td>
+        </tr>
+      `
+    )
+    .join("");
+
+  const tableHtml = filtered.length
+    ? `
+      <div class="card elev-sm" style="padding:0; overflow:hidden;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>${escapeHtml(t("assignmentsColSetup"))}</th>
+              <th>${escapeHtml(t("manualUploadCarLabel"))}</th>
+              <th>${escapeHtml(t("manualUploadTrackLabel"))}</th>
+              <th>${escapeHtml(t("assignmentsColFiles"))}</th>
+              <th class="mapping-actions-col">${escapeHtml(t("mappingColActions"))}</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span class="pagination-label">${escapeHtml(tFn("mappingPageLabel", page + 1, pageCount))}</span>
+        <button type="button" class="btn btn-ghost" id="assignments-prev-page" ${page === 0 ? "disabled" : ""}>${escapeHtml(t("mappingPrevPage"))}</button>
+        <button type="button" class="btn btn-ghost" id="assignments-next-page" ${page >= pageCount - 1 ? "disabled" : ""}>${escapeHtml(t("mappingNextPage"))}</button>
+      </div>
+    `
+    : `<div class="empty-state">${escapeHtml(t("assignmentsEmptyText"))}</div>`;
+
+  el.innerHTML = `
+    <div class="view-header">
+      <div>
+        <h2>${escapeHtml(t("assignmentsTitle"))}</h2>
+        <p>${escapeHtml(t("assignmentsDesc"))}</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="search-field">
+        ${ICONS.search}
+        <input type="text" class="input" id="assignments-search" placeholder="${escapeHtml(t("assignmentsSearchPlaceholder"))}" value="${escapeHtml(state.assignmentsSearch)}">
+      </div>
+      <span class="tag tag-outline results-count">${filtered.length} ${escapeHtml(t("assignmentsResultsWord"))}</span>
+    </div>
+    ${tableHtml}
+  `;
+
+  document.getElementById("assignments-search").addEventListener(
+    "input",
+    debounce((e) => {
+      state.assignmentsSearch = e.target.value;
+      state.assignmentsPage = 0;
+      renderAssignmentsView();
+      const fresh = document.getElementById("assignments-search");
+      if (fresh) {
+        fresh.focus();
+        fresh.setSelectionRange(fresh.value.length, fresh.value.length);
+      }
+    }, 250)
+  );
+
+  el.querySelectorAll("[data-delete-assignment]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.assignmentDeleteTarget = { setupId: btn.dataset.deleteAssignment, label: btn.dataset.deleteAssignmentLabel };
+      renderModals();
+    });
+  });
+
+  const prevBtn = document.getElementById("assignments-prev-page");
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      state.assignmentsPage = Math.max(0, state.assignmentsPage - 1);
+      renderAssignmentsView();
+    });
+  }
+  const nextBtn = document.getElementById("assignments-next-page");
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      state.assignmentsPage = Math.min(getAssignmentsViewModel().pageCount - 1, state.assignmentsPage + 1);
+      renderAssignmentsView();
+    });
+  }
+}
+
 function renderMappingView() {
   const el = document.getElementById("view-mapping");
   if (!el) return;
@@ -2447,6 +2624,42 @@ function renderModals() {
     `;
   }
 
+  if (state.moveTarget) {
+    const mv = state.moveTarget;
+    const trackOptions = state.trackOptions.map((name) => ({ value: name, label: name }));
+    const carOptions = state.uploadCarOptions.map((c) => ({ value: c.name, label: c.name, carClass: c.carClass }));
+    const unchanged = mv.selectedTrack === mv.track && mv.selectedCar === mv.car;
+    html += `
+      <div class="dialog-backdrop" data-modal="move">
+        <div class="dialog elev-lg" style="width: min(560px, 100%);">
+          <div class="dialog-title">${ICONS.move}${escapeHtml(t("moveDialogTitle"))}</div>
+          <div class="dialog-body">
+            <p>${escapeHtml(t("moveDialogIntro"))}</p>
+            <div class="card elev-sm" style="margin-top: var(--space-2);">
+              <div class="unmatched-identified">
+                <div>${escapeHtml(t("moveCurrentLabel"))}: <strong>${escapeHtml(mv.car)} - ${escapeHtml(mv.track)}</strong> (${mv.fileNames.length} ${escapeHtml(t("filesUnit"))})</div>
+              </div>
+              <div class="field">
+                <label>${escapeHtml(t("manualUploadTrackLabel"))}</label>
+                ${renderSearchableSelect({ id: "move-track", options: trackOptions, selected: mv.selectedTrack, placeholder: t("manualUploadTrackPlaceholder"), withLogos: false, clearable: false })}
+              </div>
+              <div class="field">
+                <label>${escapeHtml(t("manualUploadCarLabel"))}</label>
+                ${renderSearchableSelect({ id: "move-car", options: carOptions, selected: mv.selectedCar, placeholder: t("manualUploadCarPlaceholder"), withLogos: true, clearable: false })}
+              </div>
+              <p class="meta">${escapeHtml(t("moveUpdateNote"))}</p>
+              ${mv.error ? `<p class="text-danger">${escapeHtml(mv.error)}</p>` : ""}
+            </div>
+          </div>
+          <div class="dialog-actions">
+            <button type="button" class="btn btn-secondary" id="move-cancel" ${mv.busy ? "disabled" : ""}>${escapeHtml(t("mapFolderCancel"))}</button>
+            <button type="button" class="btn btn-primary" id="move-save" ${mv.busy || unchanged || !mv.selectedTrack || !mv.selectedCar ? "disabled" : ""}>${escapeHtml(t("moveSaveButton"))}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   if (state.deleteTarget) {
     const deleteTitle = state.deleteTarget.allInstalled
       ? t("deleteAllInstalledConfirmTitle")
@@ -2468,6 +2681,21 @@ function renderModals() {
           <div class="dialog-actions">
             <button type="button" class="btn btn-ghost" id="delete-cancel">${escapeHtml(t("deleteConfirmCancel"))}</button>
             <button type="button" class="btn btn-danger" id="delete-confirm">${escapeHtml(t("deleteConfirmConfirm"))}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (state.assignmentDeleteTarget) {
+    html += `
+      <div class="dialog-backdrop" data-modal="assignment-delete-confirm">
+        <div class="dialog elev-lg">
+          <div class="dialog-title">${ICONS.warning}${escapeHtml(t("assignmentDeleteConfirmTitle"))}</div>
+          <div class="dialog-body">${escapeHtml(tFn("assignmentDeleteConfirmBody", state.assignmentDeleteTarget.label))}</div>
+          <div class="dialog-actions">
+            <button type="button" class="btn btn-ghost" id="assignment-delete-cancel">${escapeHtml(t("deleteConfirmCancel"))}</button>
+            <button type="button" class="btn btn-danger" id="assignment-delete-confirm">${escapeHtml(t("deleteConfirmConfirm"))}</button>
           </div>
         </div>
       </div>
@@ -2739,6 +2967,45 @@ function renderModals() {
     }
   }
 
+  if (state.moveTarget) {
+    bindSearchableSelect(root, "move-track", (value) => { state.moveTarget.selectedTrack = value; }, renderModals);
+    bindSearchableSelect(root, "move-car", (value) => { state.moveTarget.selectedCar = value; }, renderModals);
+
+    document.getElementById("move-cancel").addEventListener("click", () => {
+      state.moveTarget = null;
+      state.uploadOpenDropdown = null;
+      renderModals();
+    });
+
+    document.getElementById("move-save").addEventListener("click", async () => {
+      const mv = state.moveTarget;
+      mv.busy = true;
+      mv.error = null;
+      renderModals();
+      let result;
+      try {
+        result = await api().move_setup(mv.setupId, mv.selectedTrack, mv.selectedCar);
+      } catch (e) {
+        result = { ok: false, error: "io", detail: String(e) };
+      }
+      if (!result.ok) {
+        mv.busy = false;
+        mv.error = result.error === "conflict"
+          ? tFn("moveConflictError", result.files.length)
+          : t("moveGenericError");
+        renderModals();
+        return;
+      }
+      state.moveTarget = null;
+      state.uploadOpenDropdown = null;
+      renderModals();
+      await refreshInstalled();
+      renderSetupsView();
+      renderSidebar();
+      showToast(t("movedToast"), "success");
+    });
+  }
+
   const deleteCancel = document.getElementById("delete-cancel");
   if (deleteCancel) {
     deleteCancel.addEventListener("click", () => {
@@ -2772,6 +3039,45 @@ function renderModals() {
     mappingDeleteCancel.addEventListener("click", () => {
       state.mappingDeleteTarget = null;
       renderModals();
+    });
+  }
+
+  const assignmentDeleteCancel = document.getElementById("assignment-delete-cancel");
+  if (assignmentDeleteCancel) {
+    assignmentDeleteCancel.addEventListener("click", () => {
+      state.assignmentDeleteTarget = null;
+      renderModals();
+    });
+  }
+
+  const assignmentDeleteConfirm = document.getElementById("assignment-delete-confirm");
+  if (assignmentDeleteConfirm) {
+    assignmentDeleteConfirm.addEventListener("click", async () => {
+      const target = state.assignmentDeleteTarget;
+      assignmentDeleteConfirm.disabled = true;
+      let result;
+      try {
+        result = await api().delete_manual_assignment(target.setupId);
+      } catch (e) {
+        result = { ok: false, error: "io" };
+      }
+      state.assignmentDeleteTarget = null;
+      renderModals();
+      await refreshAssignments();
+      renderAssignmentsView();
+      await refreshInstalled();
+      renderSetupsView();
+      renderSidebar();
+      if (result.ok) {
+        showToast(t("assignmentDeletedToast"), "success");
+      } else {
+        showToast(
+          result.error === "conflict" ? tFn("moveConflictError", result.files.length)
+            : result.error === "unresolvable" ? t("assignmentUnresolvableError")
+            : t("moveGenericError"),
+          "error"
+        );
+      }
     });
   }
 

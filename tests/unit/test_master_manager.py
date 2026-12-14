@@ -585,3 +585,50 @@ def test_older_share_zip_kept_when_upload_fails(mm, mocker):
     _fake_extraction(mocker, [_svm(tmp, "HYMO 1.4.3 BMWHY PR CQ.svm")])
     manager.run()
     dbx.delete_if_exists.assert_not_called()
+
+
+def _published_metadata(dbx) -> dict:
+    package_path = dbx.upload.call_args[0][0]
+    with zipfile.ZipFile(package_path) as zf:
+        return json.loads(zf.read(".metadata.json"))
+
+
+def test_publish_records_local_reassignment_in_package_metadata(mm, mocker):
+    manager, dm, dbx, tmp = mm
+    manager.pins_provider = lambda setup_id: ("Fuji", None)
+    _pages(dm, [_setup(id="id1", ts=2000)])
+    _downloadable(dm, tmp)
+    _fake_extraction(mocker, [_svm(tmp)])
+    # The upload deletes the built package afterwards unless CLEAN_DOWNLOAD is off
+    # (it is, in `mm`), so the file is still there to inspect.
+
+    manager.run()
+
+    assert _published_metadata(dbx)["hymoOverride"] == {"track": "Fuji"}
+    assert _published_metadata(dbx)["id"] == "id1"
+
+
+def test_publish_without_reassignment_leaves_metadata_untouched(mm, mocker):
+    manager, dm, dbx, tmp = mm
+    manager.pins_provider = lambda setup_id: (None, None)
+    _pages(dm, [_setup(id="id1", ts=2000)])
+    _downloadable(dm, tmp)
+    _fake_extraction(mocker, [_svm(tmp)])
+
+    manager.run()
+
+    assert "hymoOverride" not in _published_metadata(dbx)
+
+
+def test_reassignment_is_not_leaked_into_the_setup_data_that_installs_record(mm, mocker):
+    manager, dm, dbx, tmp = mm
+    manager.pins_provider = lambda setup_id: ("Fuji", "Porsche 992")
+    setup = _setup(id="id1", ts=2000)
+    _pages(dm, [setup])
+    _downloadable(dm, tmp)
+    _fake_extraction(mocker, [_svm(tmp)])
+
+    manager.run()
+
+    assert "hymoOverride" not in setup.data
+    assert setup.share_override == (None, None)

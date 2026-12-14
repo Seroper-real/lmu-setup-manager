@@ -115,7 +115,7 @@ def test_installed_setup_from_row():
     row = (
         "id1", "Spa", "Ferrari", 1000, 2000, "http://lap",
         '{"x":1}', '["a.svm"]', 1, "/base", "folder", "Spa",
-        "abc123", "GO"
+        "abc123", "GO", "Fuji", "Porsche 992"
     )
     s = InstalledSetup.from_row(row)
     assert s.setup_id == "id1"
@@ -125,6 +125,7 @@ def test_installed_setup_from_row():
     assert s.matched_track_id == "Spa"
     assert s.sha256 == "abc123"
     assert s.setup_type == "GO"
+    assert (s.pinned_track, s.pinned_car) == ("Fuji", "Porsche 992")
 
 
 def test_add_installed_setup_stores_matched_track_id(in_memory_db, tmp_path):
@@ -233,6 +234,7 @@ def test_fresh_db_converges_to_schema_target_version(in_memory_db):
         "setup_id", "track", "car", "install_date", "setup_last_update", "hotlap_link",
         "api_data", "file_names", "track_found", "installation_base_path",
         "installation_folder", "matched_track_id", "sha256", "setup_type",
+        "pinned_track", "pinned_car",
     }
 
 

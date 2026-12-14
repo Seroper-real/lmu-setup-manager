@@ -5,6 +5,7 @@ from typing import Callable, Optional, TypeVar
 import dropbox
 from stone.backends.python_rsrc.stone_validators import ValidationError as StoneValidationError
 
+from core.share import SHARE_SUBFOLDER
 from core.config import (
     DROPBOX_APP_KEY,
     DROPBOX_APP_SECRET,
@@ -78,8 +79,11 @@ class DropboxClient:
             raise RuntimeError(
                 "Missing Dropbox credentials (DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN)"
             )
-        # Normalize: Dropbox paths are "/folder" (root is "").
-        self.folder: str = "/" + folder.strip("/") if folder.strip("/") else ""
+        # Normalize: Dropbox paths are "/folder" (root is ""), then descend into the
+        # versioned sub-folder (core.share): everything below - listing, uploads,
+        # deletes, pruning - is scoped to the current share version.
+        base: str = "/" + folder.strip("/") if folder.strip("/") else ""
+        self.folder: str = f"{base}/{SHARE_SUBFOLDER}"
         self.dbx = dropbox.Dropbox(
             oauth2_refresh_token=DROPBOX_REFRESH_TOKEN,
             app_key=DROPBOX_APP_KEY,
