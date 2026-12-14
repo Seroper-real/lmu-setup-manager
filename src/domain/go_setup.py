@@ -5,9 +5,10 @@ from typing import Optional
 
 # "GO V1.4.3 9X8EVO HYP MON Q Safe.svm" -> (1, 4, 3). Numeric tuple so that
 # V1.10.0 correctly outranks V1.4.3 (a string compare would not). HYMO files carry
-# the version after the brand instead: "HYMO 1.3.3 TR010 IMO CQ.svm" -> (1, 3, 3).
+# the version after the brand instead: "HYMO 1.3.3 TR010 IMO CQ.svm" -> (1, 3, 3);
+# any HYMO-prefixed brand counts ("HYMO2 1.4 499P DAY CQ.svm" -> (1, 4)).
 _GO_VERSION_RE: re.Pattern[str] = re.compile(
-    r"(?<![A-Za-z0-9])(?:V|HYMO\s+)(\d+(?:\.\d+)*)(?![A-Za-z0-9])", re.IGNORECASE,
+    r"(?<![A-Za-z0-9])(?:V|HYMO\w*\s+)(\d+(?:\.\d+)*)(?![A-Za-z0-9])", re.IGNORECASE,
 )
 
 
