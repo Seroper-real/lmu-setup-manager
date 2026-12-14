@@ -1,0 +1,380 @@
+{
+ "_comment": "Names only: what a real install produced for each TrackTitan track/car. Replayed against config/mapping.json by tests/unit/test_installed_snapshot.py. Rebuild with tests/resources/regenerate_installed_snapshot.py after an intentional mapping change.",
+ "tracks": {
+  "Autódromo José Carlos Pace (Interlagos)": "Interlagos",
+  "Bahrain International Circuit": "Bahrain",
+  "COTA National Circuit": "Circuit Of The Americas",
+  "Circuit de Barcelona": "Circuit De Barcelona",
+  "Daytona International Speedway Road Course": "Daytonarc",
+  "Fuji International Speedway": "Fuji",
+  "Grand Prix of Long Beach": "Longbeach",
+  "Imola": "Imola",
+  "Indianapolis - Road Course": "Indianapolis Road Course",
+  "Le Mans La Sarthe": "Lemans",
+  "Lusail International Circuit": "Qatar",
+  "Lusail Short Circuit": "Qatar",
+  "Michelin Raceway Road Atlanta - Full": "Road Atlanta",
+  "Monza": "Monza",
+  "Paul Ricard - 1a-v2": "Paulricard",
+  "Paul Ricard - ELMS": "Paulricard",
+  "Portimao": "Portimao",
+  "Sebring International Raceway": "Sebring",
+  "Silverstone - National": "Silverstone",
+  "Silverstone Grand Prix Circuit - ELMS": "Silverstone",
+  "Spa-Francorchamps": "Spa",
+  "Watkins Glen - International": "Watkins Glen International",
+  "Weathertech Raceway Laguna Seca": "Lagunaseca"
+ },
+ "cars": [
+  {
+   "name": "ADESS AD25",
+   "context": "Indianapolis - Road Course Adess AD25 Indianapolis E-Sports Setup",
+   "official": "ADESS AD25"
+  },
+  {
+   "name": "ADESS AD25",
+   "context": "Paul Ricard - ELMS ADESS AD25 LMP3 Paul Ricard E-Sports Setup",
+   "official": "ADESS AD25"
+  },
+  {
+   "name": "Alpine A424",
+   "context": "Bahrain International Circuit Alpine A424 Bahrain E-Sports Setup",
+   "official": "Alpine A424"
+  },
+  {
+   "name": "Alpine A424",
+   "context": "Silverstone Grand Prix Circuit - ELMS Alpine A424 Silverstone E-Sports Setup",
+   "official": "Alpine A424"
+  },
+  {
+   "name": "Aston Martin Valkyrie LMH",
+   "context": "Indianapolis - Road Course Aston Martin Valkyrie LMH Indianapolis E-Sports Setup",
+   "official": "Aston Martin Valkyrie"
+  },
+  {
+   "name": "Aston Martin Valkyrie LMH",
+   "context": "Silverstone Grand Prix Circuit - ELMS Aston Martin Valkyrie LMH Silverstone E-Sports Setup",
+   "official": "Aston Martin Valkyrie"
+  },
+  {
+   "name": "Aston Martin Vantage AMR LMGT3",
+   "context": "Indianapolis - Road Course Aston Martin Vantage AMR LMGT3 Indianapolis E-Sports Setup",
+   "official": "Aston Martin Vantage AMR"
+  },
+  {
+   "name": "Aston Martin Vantage AMR LMGT3",
+   "context": "Silverstone Grand Prix Circuit - ELMS Aston Martin Vantage AMR LMGT3 Silverstone E-Sports Setup",
+   "official": "Aston Martin Vantage AMR"
+  },
+  {
+   "name": "Aston Martin Vantage GTE",
+   "context": "Monza Aston Martin Vantage GTE Monza E-Sports Setup",
+   "official": "Aston Martin Vantage"
+  },
+  {
+   "name": "Aston Martin Vantage GTE",
+   "context": "Silverstone Grand Prix Circuit - ELMS Aston Martin Vantage GTE Silverstone E-Sports Setup",
+   "official": "Aston Martin Vantage"
+  },
+  {
+   "name": "BMW M Hybrid V8",
+   "context": "Circuit de Barcelona BMW M Hybrid V8 Barcelona E-Sports Setup",
+   "official": "BMW M Hybrid V8"
+  },
+  {
+   "name": "BMW M Hybrid V8",
+   "context": "Silverstone Grand Prix Circuit - ELMS BMW M Hybrid V8 Silverstone E-Sports Setup",
+   "official": "BMW M Hybrid V8"
+  },
+  {
+   "name": "BMW M4 LMGT3",
+   "context": "Indianapolis - Road Course BMW M4 LMGT3 EVO Indianapolis E-Sports Setup",
+   "official": "BMW M4"
+  },
+  {
+   "name": "BMW M4 LMGT3",
+   "context": "Silverstone Grand Prix Circuit - ELMS BMW M4 LMGT3 Silverstone E-Sports Setup",
+   "official": "BMW M4"
+  },
+  {
+   "name": "Cadillac V-Series.R",
+   "context": "Watkins Glen - International Cadillac V-Series.R Watkins Glen E-Sports Setup",
+   "official": "Cadillac V-Series.R"
+  },
+  {
+   "name": "Cadillac V-Series.R",
+   "context": "Silverstone Grand Prix Circuit - ELMS Cadillac V-Series.R Silverstone E-Sports Setup",
+   "official": "Cadillac V-Series.R"
+  },
+  {
+   "name": "Chevrolet Camaro ZL1",
+   "context": "Daytona International Speedway Road Course Camaro ZL1 NASCAR Daytona E-Sports Setup",
+   "official": "Chevrolet Camaro ZL1"
+  },
+  {
+   "name": "Corvette C8.R GTE",
+   "context": "Monza Corvette C8.R GTE Monza E-Sports Setup",
+   "official": "Corvette C8.R"
+  },
+  {
+   "name": "Corvette C8.R GTE",
+   "context": "Paul Ricard - ELMS Corvette C8.R GTE Paul Ricard E-Sports Setup",
+   "official": "Corvette C8.R"
+  },
+  {
+   "name": "Corvette Z06 GT3R",
+   "context": "Indianapolis - Road Course Corvette Z06 LMGT3R Indianapolis E-Sports Setup",
+   "official": "Corvette Z06"
+  },
+  {
+   "name": "Corvette Z06 GT3R",
+   "context": "Silverstone Grand Prix Circuit - ELMS Corvette Z06 LMGT3R Silverstone E-Sports Setup",
+   "official": "Corvette Z06"
+  },
+  {
+   "name": "Duqueine D09 LMP3",
+   "context": "Silverstone - National Duquiene D09 Silverstone - National E-Sports Setup",
+   "official": "Duqueine D09"
+  },
+  {
+   "name": "Duqueine D09 LMP3",
+   "context": "Silverstone Grand Prix Circuit - ELMS Duqueine D09 LMP3 Silverstone E-Sports Setup",
+   "official": "Duqueine D09"
+  },
+  {
+   "name": "Ferrari 296 GT3",
+   "context": "Circuit de Barcelona Ferrari 296 LMGT3 Barcelona E-Sports Setup",
+   "official": "Ferrari 296"
+  },
+  {
+   "name": "Ferrari 296 GT3",
+   "context": "Paul Ricard - ELMS Ferrari 296 LMGT3 Paul Ricard E-Sports Setup",
+   "official": "Ferrari 296"
+  },
+  {
+   "name": "Ferrari 488 GTE",
+   "context": "Monza Ferrari 488 GTE Monza E-Sports Setup",
+   "official": "Ferrari 488"
+  },
+  {
+   "name": "Ferrari 488 GTE",
+   "context": "Paul Ricard - ELMS Ferrari 488 GTE Paul Ricard E-Sports Setup",
+   "official": "Ferrari 488"
+  },
+  {
+   "name": "Ferrari 499P",
+   "context": "Indianapolis - Road Course Ferrari 499P Indianapolis E-Sports Setup",
+   "official": "Ferrari 499P"
+  },
+  {
+   "name": "Ferrari 499P",
+   "context": "Paul Ricard - ELMS Ferrari 499P Paul Ricard E-Sports Setup",
+   "official": "Ferrari 499P"
+  },
+  {
+   "name": "Ford Mustang LMGT3",
+   "context": "Bahrain International Circuit Ford Mustang LMGT3 Bahrain E-Sports Setup",
+   "official": "Ford Mustang"
+  },
+  {
+   "name": "Ford Mustang LMGT3",
+   "context": "Paul Ricard - ELMS Ford Mustang LMGT3 Paul Ricard E-Sports Setup",
+   "official": "Ford Mustang"
+  },
+  {
+   "name": "Genesis GMR-001",
+   "context": "Circuit de Barcelona Genesis GMR-001 Barcelona E-Sports Setup",
+   "official": "Genesis GMR-001"
+  },
+  {
+   "name": "Genesis GMR-001",
+   "context": "Paul Ricard - ELMS Genesis GMR-001 Paul Ricard E-Sports Setup",
+   "official": "Genesis GMR-001"
+  },
+  {
+   "name": "Ginetta G61-LT-P325 EVO",
+   "context": "Silverstone - National Ginetta LMP3 Silverstone - National E-Sports Setup",
+   "official": "Ginetta G61-LT-P325 EVO"
+  },
+  {
+   "name": "Ginetta G61-LT-P325 EVO",
+   "context": "Paul Ricard - ELMS Ginetta LMP3 Paul Ricard E-Sports Setup",
+   "official": "Ginetta G61-LT-P325 EVO"
+  },
+  {
+   "name": "Glickenhaus SCG 007",
+   "context": "COTA National Circuit Glickenhaus SCG 007 COTA E-Sports Setup",
+   "official": "Glickenhaus SCG 007"
+  },
+  {
+   "name": "Isotta Fraschini Tipo 6 LMH-C",
+   "context": "Circuit de Barcelona Isotta Fraschini Tipo 6 Barcelona E-Sports Setup",
+   "official": "Isotta Fraschini Tipo 6"
+  },
+  {
+   "name": "Isotta Fraschini Tipo 6 LMH-C",
+   "context": "Silverstone Grand Prix Circuit - ELMS Isotta Fraschini Tipo 6 Silverstone E-Sports Setup",
+   "official": "Isotta Fraschini Tipo 6"
+  },
+  {
+   "name": "Lamborghini Huracan LMGT3 EVO2",
+   "context": "Bahrain International Circuit Lamborghini Huracan LMGT3 EVO2 Bahrain E-Sports Setup",
+   "official": "Lamborghini Huracan EVO2"
+  },
+  {
+   "name": "Lamborghini Huracan LMGT3 EVO2",
+   "context": "Paul Ricard - ELMS Lamborghini Huracan LMGT3 EVO2 Paul Ricard E-Sports Setup",
+   "official": "Lamborghini Huracan EVO2"
+  },
+  {
+   "name": "Lamborghini SC63",
+   "context": "Circuit de Barcelona Lamborghini SC63 Barcelona E-Sports Setup",
+   "official": "Lamborghini SC63"
+  },
+  {
+   "name": "Lamborghini SC63",
+   "context": "Paul Ricard - ELMS Lamborghini SC63 Paul Ricard E-Sports Setup",
+   "official": "Lamborghini SC63"
+  },
+  {
+   "name": "Lexus RCF LMGT3",
+   "context": "Circuit de Barcelona Lexus RCF LMGT3 Barcelona E-Sports Setup",
+   "official": "Lexus RCF"
+  },
+  {
+   "name": "Lexus RCF LMGT3",
+   "context": "Silverstone Grand Prix Circuit - ELMS Lexus RCF LMGT3 Silverstone E-Sports Setup",
+   "official": "Lexus RCF"
+  },
+  {
+   "name": "Ligier JS P325",
+   "context": "Silverstone - National Ligier LMP3 Silverstone - National E-Sports Setup",
+   "official": "Ligier JS P325"
+  },
+  {
+   "name": "Ligier JS P325",
+   "context": "Silverstone Grand Prix Circuit - ELMS Ligier LMP3 Silverstone E-Sports Setup",
+   "official": "Ligier JS P325"
+  },
+  {
+   "name": "McLaren 720S Evo GT3",
+   "context": "Circuit de Barcelona McLaren 720S LMGT3 EVO Barcelona E-Sports Setup",
+   "official": "McLaren 720S Evo"
+  },
+  {
+   "name": "McLaren 720S Evo GT3",
+   "context": "Paul Ricard - ELMS McLaren 720S LMGT3 EVO Paul Ricard E-Sports Setup",
+   "official": "McLaren 720S Evo"
+  },
+  {
+   "name": "McLaren 720S Evo LMGT3 ",
+   "context": "Watkins Glen - International McLaren 720S LMGT3 EVO Watkins Glen E-Sports Setup",
+   "official": "McLaren 720S Evo"
+  },
+  {
+   "name": "Mercedes-AMG LMGT3",
+   "context": "Circuit de Barcelona Mercedes AMG LMGT3 Barcelona E-Sports Setup",
+   "official": "Mercedes-AMG"
+  },
+  {
+   "name": "Mercedes-AMG LMGT3",
+   "context": "Paul Ricard - ELMS Mercedes AMG LMGT3 Paul Ricard E-Sports Setup",
+   "official": "Mercedes-AMG"
+  },
+  {
+   "name": "Oreca 07",
+   "context": "Monza Oreca WEC LMP2 Monza E-Sports Setup",
+   "official": "Oreca 07"
+  },
+  {
+   "name": "Oreca 07",
+   "context": "Monza Oreca ELMS LMP2 Monza E-Sports Setup",
+   "official": "Oreca 07 (ELMS)"
+  },
+  {
+   "name": "Oreca 07 Gibson 2024",
+   "context": "Silverstone - National Oreca WEC LMP2 Silverstone - National E-Sports Setup",
+   "official": "Oreca 07"
+  },
+  {
+   "name": "Oreca 07 Gibson 2024",
+   "context": "Michelin Raceway Road Atlanta - Full Oreca ELMS LMP2 Road Atlanta E-Sports Setup",
+   "official": "Oreca 07 (ELMS)"
+  },
+  {
+   "name": "Oreca 07 Gibson 2024 (ELMS)",
+   "context": "Indianapolis - Road Course Oreca ELMS LMP2 Indianapolis E-Sports Setup",
+   "official": "Oreca 07 (ELMS)"
+  },
+  {
+   "name": "Peugeot 9X8",
+   "context": "Lusail International Circuit Peugeot 9X8 Fuji E-Sports Setup",
+   "official": "Peugeot 9X8"
+  },
+  {
+   "name": "Peugeot 9X8",
+   "context": "Paul Ricard - ELMS Peugeot 9X8 Paul Ricard E-Sports Setup",
+   "official": "Peugeot 9X8"
+  },
+  {
+   "name": "Peugeot 9X8 Evo",
+   "context": "Bahrain International Circuit Peugeot 9X8 Evo Bahrain E-Sports Setup",
+   "official": "Peugeot 9X8 Evo"
+  },
+  {
+   "name": "Peugeot 9X8 Evo",
+   "context": "Paul Ricard - ELMS Peugeot 9X8 EVO Paul Ricard E-Sports Setup",
+   "official": "Peugeot 9X8 Evo"
+  },
+  {
+   "name": "Porsche 911 GT3 R LMGT3",
+   "context": "Bahrain International Circuit Porsche 992 LMGT3R Bahrain E-Sports Setup",
+   "official": "Porsche 992"
+  },
+  {
+   "name": "Porsche 911 GT3 R LMGT3",
+   "context": "Paul Ricard - ELMS Porsche 992 LMGT3R Paul Ricard E-Sports Setup",
+   "official": "Porsche 992"
+  },
+  {
+   "name": "Porsche 911 RSR-19",
+   "context": "Monza Porsche RSR GTE Monza E-Sports Setup",
+   "official": "Porsche 911"
+  },
+  {
+   "name": "Porsche 911 RSR-19",
+   "context": "Silverstone Grand Prix Circuit - ELMS Porsche RSR GTE Silverstone E-Sports Setup",
+   "official": "Porsche 911"
+  },
+  {
+   "name": "Porsche 963",
+   "context": "Watkins Glen - International Porsche 963 Watkins Glen E-Sports Setup",
+   "official": "Porsche 963"
+  },
+  {
+   "name": "Porsche 963",
+   "context": "Paul Ricard - ELMS Porsche 963 Paul Ricard E-Sports Setup",
+   "official": "Porsche 963"
+  },
+  {
+   "name": "Toyota GR010",
+   "context": "Circuit de Barcelona Toyota TR010 Barcelona E-Sports Setup",
+   "official": "Toyota GR010"
+  },
+  {
+   "name": "Toyota GR010",
+   "context": "Silverstone Grand Prix Circuit - ELMS Toyota TR010 Silverstone E-Sports Setup",
+   "official": "Toyota GR010"
+  },
+  {
+   "name": "Toyota TR010",
+   "context": "Indianapolis - Road Course Toyota TR010 Indianapolis E-Sports Setup",
+   "official": "Toyota TR010"
+  },
+  {
+   "name": "Toyota TR010",
+   "context": "Paul Ricard - ELMS Toyota TR010 Paul Ricard E-Sports Setup",
+   "official": "Toyota TR010"
+  }
+ ]
+}
