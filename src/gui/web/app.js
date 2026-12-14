@@ -1542,7 +1542,7 @@ function focusMappingSearchInput() {
 
 // CarManager._CLASS_LABELS values (get_car_filter() returns the logo label,
 // not mapping.json's raw class), in CarManager._CLASS_ORDER's order.
-const CAR_CLASS_ORDER = ["hypercar", "p2", "p3", "gt3", "gte"];
+const CAR_CLASS_ORDER = ["hypercar", "p2", "p3", "gt3", "gte", "nascar"];
 
 function carClassRank(carClass) {
   const idx = CAR_CLASS_ORDER.indexOf(String(carClass || "").toLowerCase());

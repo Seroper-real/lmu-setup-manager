@@ -65,7 +65,7 @@
         {"name": "Ferrari 488", "class": "lmgte", "matcher": ["488"]},
         {"name": "Porsche 911", "class": "lmgte", "matcher": ["911.*rsr", "rsr.*19"]},
 
-        {"name": "Chevrolet Camaro ZL1", "matcher": ["camaro", "zl1"]}
+        {"name": "Chevrolet Camaro ZL1", "class": "nascar", "matcher": ["camaro", "zl1"]}
 
     ]
 }

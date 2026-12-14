@@ -152,6 +152,7 @@ def test_get_car_class_maps_every_known_raw_class(make_manager):
             {"name": "D", "class": "lmp2", "matcher": ["d"]},
             {"name": "E", "class": "lmp2 (elms)", "matcher": ["e"]},
             {"name": "F", "class": "lmp3", "matcher": ["f"]},
+            {"name": "G", "class": "nascar", "matcher": ["g"]},
         ],
     })
 
@@ -161,6 +162,7 @@ def test_get_car_class_maps_every_known_raw_class(make_manager):
     assert mgr.get_car_class("D") == "P2"
     assert mgr.get_car_class("E") == "P2"
     assert mgr.get_car_class("F") == "P3"
+    assert mgr.get_car_class("G") == "NASCAR"
 
 
 @pytest.mark.parametrize("cars_data,query", [
@@ -185,6 +187,7 @@ def test_get_class_rank_follows_the_fixed_class_order_regardless_of_file_order(m
             {"name": "P2 Car", "class": "lmp2", "matcher": ["p2"]},
             {"name": "P2 ELMS Car", "class": "lmp2 (elms)", "matcher": ["p2elms"]},
             {"name": "Hyper Car", "class": "hypercar", "matcher": ["hyper"]},
+            {"name": "Stock Car", "class": "nascar", "matcher": ["stock"]},
         ],
     })
 
@@ -194,6 +197,7 @@ def test_get_class_rank_follows_the_fixed_class_order_regardless_of_file_order(m
     assert mgr.get_class_rank("P3 Car") == 3
     assert mgr.get_class_rank("GT3 Car") == 4
     assert mgr.get_class_rank("GTE Car") == 5
+    assert mgr.get_class_rank("Stock Car") == 6
 
 
 def test_get_class_rank_unknown_car_sorts_after_every_known_class(local_manager):
@@ -332,3 +336,24 @@ def test_elms_only_in_title_resolves_to_elms_variant() -> None:
     ctx = "Daytona International Speedway Road Course Oreca ELMS LMP2 Daytona E-Sports Setup"
     assert mgr.get_car_name("Oreca 07", ctx) == "Oreca 07 (ELMS)"
     assert mgr.get_car_name("Oreca 07 Gibson 2024", "Silverstone Oreca WEC LMP2 Silverstone E-Sports Setup") == "Oreca 07"
+
+
+def test_every_class_in_the_shipped_mapping_has_a_logo_file_the_gui_serves():
+    """The logo name is the label above: a class with no PNG renders a broken image."""
+    import json
+    from pathlib import Path
+    from processing.car_manager import CarManager
+
+    root = Path(__file__).resolve().parents[2]
+    classes = {c["class"].strip().lower() for c in json.loads((root / "config" / "mapping.json").read_text(encoding="utf-8"))["cars"] if c.get("class")}
+    for raw in classes:
+        label = CarManager._CLASS_LABELS[raw]
+        assert (root / "src" / "gui" / "web" / "assets" / "class-logos" / f"{label}.png").is_file(), label
+
+
+def test_camaro_zl1_is_a_nascar():
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    cars = {c["name"]: c for c in json.loads((root / "config" / "mapping.json").read_text(encoding="utf-8"))["cars"]}
+    assert cars["Chevrolet Camaro ZL1"]["class"] == "nascar"

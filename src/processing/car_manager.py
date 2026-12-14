@@ -27,13 +27,14 @@ class CarManager:
         "lmp2": "P2",
         "lmp2 (elms)": "P2",
         "lmp3": "P3",
+        "nascar": "NASCAR",
     }
 
     # Fixed display/sort order for the "Setup installati" tab's per-track car
     # list (class first, alphabetical within a class) - independent of
     # _CLASS_LABELS' logo-asset collapsing: "lmp2" and "lmp2 (elms)" share a
     # P2 logo but sort as distinct classes.
-    _CLASS_ORDER: tuple[str, ...] = ("hypercar", "lmp2 (elms)", "lmp2", "lmp3", "lmgt3", "lmgte")
+    _CLASS_ORDER: tuple[str, ...] = ("hypercar", "lmp2 (elms)", "lmp2", "lmp3", "lmgt3", "lmgte", "nascar")
 
     def __init__(self) -> None:
         self.mapping_json_path = get_path("config/mapping.json")
