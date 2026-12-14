@@ -106,9 +106,11 @@ Same steps as Upload only (Dropbox app, TrackTitan tokens, **Read/Write Token**,
 
 **Download** — Shows the active mode, a **Start download** / **Stop** button and a live activity feed of everything that gets installed or uploaded as it happens. Only new and updated setups are fetched, so a second run right after the first has almost nothing to do.
 
-**Selected cars** — In the **Selected cars** tab (in the bottom group of the left sidebar, just above **Manual associations**), choose which cars to fetch from TrackTitan. By default every car is included (new ones too); untick "Download setups for all cars" and tick only the ones you drive to download and update just those.
+**Selected cars** — In the **Selected cars** tab (the first entry of the bottom group of the left sidebar), choose which cars to fetch from TrackTitan. By default every car is included (new ones too); untick "Download setups for all cars" and tick only the ones you drive to download and update just those.
 
-**Installed setups** — Everything this app has installed, grouped by track and car, with the car's class logo and a **Hotlap** link that opens TrackTitan's YouTube lap for that setup. Search by track or car, and delete a single setup, a whole car, everything for one track, or everything at once.
+**Reallocated setups** — Every setup you've moved to another track or car by hand (see [A setup in the wrong place](#a-setup-in-the-wrong-place)), shown as `original → assigned` for whatever you changed. Searchable and paginated. Deleting a rule here puts the setup back on its original track and car.
+
+**Installed setups** — Everything this app has installed, grouped by track and car, with the car's class logo and a **Hotlap** link that opens TrackTitan's YouTube lap for that setup. Search by track or car, and delete a single setup, a whole car, everything for one track, or everything at once. Each HYMO setup also has a **Move** button (the arrow, just before the bin) to [reassign it to another track or car](#a-setup-in-the-wrong-place). The bin on a car's own row deletes all of that car's setups of one type at once.
 
 **Upload Setup** — Drag in a `.zip` (or click to browse), pick the type (**GO Setups** or **HYMO**), the track and the car, and press **Upload setup**. In Direct/Install only it's installed straight into LMU; in Upload only it's published to your Dropbox for your other PCs; in Upload + Local it's both published to Dropbox and installed into LMU. The track and car are pre-guessed from the filename when possible. This is the easy way to add [GO Setups](#go-setups) archives.
 
@@ -130,6 +132,17 @@ At the end of a run, the app collects everything it skipped and opens a **Unreco
 
 If the right track or car isn't in the dropdown either, use **Copy list** and open an issue: the built-in mapping needs updating, which is done on our side without you having to update the app.
 
+### A setup in the wrong place
+
+Now and then TrackTitan labels a setup with the wrong track or car (for example a setup titled "Fuji" filed under Lusail), and the app trusts what TrackTitan says. You can fix it yourself without touching any file:
+
+1. In **Installed setups**, press **Move** on the setup (HYMO setups only).
+2. In the popup pick the right track and/or car and confirm. The files are moved to that track's LMU folder and the record is updated. If a file with the same name is already in the destination, nothing is moved and you're told why.
+
+The choice is remembered as a **rule** for that setup, so **later updates of the same setup keep landing in the new place** instead of going back where TrackTitan says. Only what you changed is stored: move it back to its original track and car and no rule is left. The rules are listed in **Reallocated setups**, where deleting one moves the setup back where it originally belonged (if the original track or car is no longer recognized, nothing is changed and you're told).
+
+If you use **Upload only** or **Upload + Local**, a rule on this PC is also written into the `.metadata.json` of the packages you publish, so your **Install only** PCs install that setup on the track/car you chose. A rule set on an Install only PC itself always wins over the one coming from the share. It reaches the share when that setup's package is next rebuilt, which happens when TrackTitan updates it.
+
 ### Tokens expiring
 
 TrackTitan tokens expire regularly. When they do, the app tells you with an **Authentication expired** popup — just hit **Get automatically** again in Settings and re-run.
@@ -139,6 +152,8 @@ Dropbox credentials don't expire: the refresh token is generated once and renews
 ### Setups being updated
 
 When TrackTitan publishes a new version of a setup you already have, the app notices and replaces it — in LMU, and on Dropbox for Upload only and Upload + Local. You don't have to track versions yourself.
+
+Only the **latest version** of a setup is kept. When an archive bundles several versions of the same files (`HYMO 1.4.3 …`, `GO V1.4.3 …`), only the highest is installed. And when a setup comes back from TrackTitan under a **new id** (same car, track and layout, newer version), the older copy is removed — from LMU if "delete previous version" is on in the advanced settings, and from your Dropbox when it is replaced by a newer package. Other layouts of the same car and track are left alone.
 
 ---
 
@@ -161,9 +176,11 @@ By default the tool runs in **Direct** mode (`full`) and does everything on one 
 
 If you run Le Mans Ultimate on **more than one of your own PCs**, the other modes let you move setups through **your own Dropbox** instead of extracting tokens and hammering TrackTitan from every machine:
 
-- **Upload only** (`master`) — runs on the PC with your TrackTitan subscription. It downloads your setups, repackages them, and mirrors them into your Dropbox under `<Dropbox folder>/<Car>/<Track>/HYMO-<track>_<car>_<id>_<timestamp>.zip`. It keeps no local database: it works out what to publish by comparing TrackTitan against what's already in the folder. When a setup is updated, the new zip is uploaded first and only then the old one is deleted.
+- **Upload only** (`master`) — runs on the PC with your TrackTitan subscription. It downloads your setups, repackages them, and mirrors them into your Dropbox under `<Dropbox folder>/v3/<Car>/<Track>/HYMO-<track>_<car>_<id>_<timestamp>.zip`. It keeps no local database: it works out what to publish by comparing TrackTitan against what's already in the folder. When a setup is updated, the new zip is uploaded first and only then the old one is deleted.
 - **Upload + Local** (`dual`) — Upload only plus a local install: each package is downloaded once, published to Dropbox and installed into LMU on this PC, and the installed setups are tracked in the local database. Needs TrackTitan tokens, a read/write Dropbox credential and the LMU folder. Manual uploads are published and installed too.
 - **Install only** (`slave`) — runs on your other PCs. It lists that same folder, skips whatever the local database already has at the same version or newer, downloads the rest and installs it. It rebuilds each setup's details from a `.metadata.json` embedded in the zip, so an Install only machine ends up with exactly the same records a Direct one would.
+
+**The share is versioned.** Everything lives in a sub-folder named after the share version (`v3` today), and every mode only reads and writes inside it. The number goes up only when a release changes the package format in a way an older app couldn't handle; that starts a new, **empty** folder, so Upload only republishes everything on its next run and Install only PCs see nothing until it has. GO archives you uploaded by hand are **not** copied over automatically — copy them across in Dropbox if you still need them. Old version folders are left untouched and an older app keeps using its own.
 
 Only the TrackTitan side is rate-limited (roughly one setup every couple of seconds, so a first full run takes on the order of 20–30 minutes). Uploads to Dropbox run in parallel in the background and don't add to that time.
 
@@ -285,7 +302,7 @@ The setups this tool manages end to end come from TrackTitan and are published u
 
 Details:
 
-- GO archives live on the same Dropbox tree as HYMO ones, at `<Dropbox folder>/<Car>/<Track>/`, with a `GO-` filename prefix. Dropping a zip into that folder manually works too, as long as the name starts with `GO`.
+- GO archives live on the same Dropbox tree as HYMO ones, at `<Dropbox folder>/v3/<Car>/<Track>/`, with a `GO-` filename prefix. Dropping a zip into that folder manually works too, as long as the name starts with `GO`.
 - A GO archive's MoTeC telemetry files (`.ld`/`.ldx`) are installed alongside its `.svm` setups on purpose — GO ships them together, so they're copied in and cleaned up together.
 - GO gives no reliable "this changed" signal, so every Install only run re-downloads every GO archive it finds. That's expected. Whether it's actually reinstalled depends on content only: the app fingerprints the download and skips the reinstall when nothing changed. This also means an archive can be renamed in place without losing its install history — only moving it to a different `<Car>/<Track>` folder starts a fresh, unrelated one.
 - GO setups appear in the **Installed setups** tab like any other, with a small **GO** badge next to them.
@@ -303,7 +320,7 @@ The car mapping also carries each car's class, which is what draws the GT3/GTE/H
 | What | Where |
 | :--- | :--- |
 | Settings, credentials, manual associations (`settings.db`) | `%LOCALAPPDATA%\lmu-setup-manager` |
-| Record of installed setups (`data.db`) | `%LOCALAPPDATA%\lmu-setup-manager` |
+| Record of installed setups and your **Move** rules (`data.db`) | `%LOCALAPPDATA%\lmu-setup-manager` |
 | Log files | `logs\` next to the `.exe` (one per day, old ones pruned automatically) |
 | Temporary downloads | `downloads\` next to the `.exe` |
 
@@ -327,7 +344,7 @@ Under **Settings → Advanced settings** (collapsed by default). Every field has
 
 At the bottom of **Settings**, behind a confirmation with a countdown:
 
-- **Clean Dropbox setups** — deletes every setup in your shared Dropbox folder. Nothing local is touched.
+- **Clean Dropbox setups** — deletes every setup in the current version folder of your shared Dropbox (`v3`). Other version folders and anything local are left alone.
 - **Restore factory settings** — deletes every setup this app installed plus all app data (settings, credentials, database). Your Dropbox is left alone.
 
 Both are irreversible.

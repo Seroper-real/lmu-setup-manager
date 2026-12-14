@@ -106,9 +106,11 @@ Gli stessi passi di Solo Upload (app Dropbox, token TrackTitan, **Token Lettura/
 
 **Download** — Mostra la modalità attiva, il pulsante **Avvia download** / **Interrompi** e un flusso di attività in tempo reale con tutto ciò che viene installato o caricato. Vengono scaricati solo i setup nuovi e aggiornati, quindi una seconda esecuzione subito dopo la prima non ha quasi nulla da fare.
 
-**Auto Selezionate** — Nella tab **Auto Selezionate** (nel gruppo in basso della barra laterale sinistra, subito sopra **Associazioni manuali**) scegli quali auto scaricare da TrackTitan. Di default sono incluse tutte (anche quelle future); togli la spunta a "Scarica i setup per tutte le auto" e seleziona solo quelle che guidi per scaricare e aggiornare solo quelle.
+**Auto Selezionate** — Nella tab **Auto Selezionate** (la prima voce del gruppo in basso della barra laterale sinistra) scegli quali auto scaricare da TrackTitan. Di default sono incluse tutte (anche quelle future); togli la spunta a "Scarica i setup per tutte le auto" e seleziona solo quelle che guidi per scaricare e aggiornare solo quelle.
 
-**Setup installati** — Tutto ciò che l'app ha installato, raggruppato per pista e auto, con il logo della classe dell'auto e un link **Hotlap** che apre il giro su YouTube di TrackTitan per quel setup. Puoi cercare per pista o auto ed eliminare un singolo setup, un'intera auto, tutti quelli di una pista o tutti in blocco.
+**Setup riallocati** — Tutti i setup che hai spostato a mano su un'altra pista o auto (vedi [Un setup finito nel posto sbagliato](#un-setup-finito-nel-posto-sbagliato)), mostrati come `originale → assegnato` per ciò che hai cambiato. Ricercabili e paginati. Eliminare una regola da qui rimette il setup sulla sua pista e auto originali.
+
+**Setup installati** — Tutto ciò che l'app ha installato, raggruppato per pista e auto, con il logo della classe dell'auto e un link **Hotlap** che apre il giro su YouTube di TrackTitan per quel setup. Puoi cercare per pista o auto ed eliminare un singolo setup, un'intera auto, tutti quelli di una pista o tutti in blocco. Ogni setup HYMO ha anche un pulsante **Sposta** (la freccia, subito prima del cestino) per [riassegnarlo a un'altra pista o auto](#un-setup-finito-nel-posto-sbagliato). Il cestino sulla riga di un'auto elimina in un colpo tutti i suoi setup di un tipo.
 
 **Carica Setup** — Trascina un `.zip` (o clicca per sceglierlo), seleziona il tipo (**GO Setups** o **HYMO**), la pista e l'auto, e premi **Carica setup**. In Diretta/Solo installazione viene installato direttamente in LMU; in Solo Upload viene pubblicato sul tuo Dropbox per gli altri PC; in Upload + Locale viene sia pubblicato su Dropbox sia installato in LMU. Pista e auto vengono indovinate dal nome del file quando possibile. È il modo più semplice per aggiungere archivi [GO Setups](#setup-go).
 
@@ -130,6 +132,17 @@ Al termine di un'esecuzione l'app raccoglie tutto ciò che ha saltato e apre la 
 
 Se nemmeno nel menu compare la pista o l'auto giusta, usa **Copia elenco** e apri una issue: va aggiornata la mappatura integrata, cosa che facciamo noi senza che tu debba aggiornare l'app.
 
+### Un setup finito nel posto sbagliato
+
+Ogni tanto TrackTitan etichetta un setup con la pista o l'auto sbagliata (per esempio un setup intitolato "Fuji" archiviato sotto Lusail), e l'app si fida di ciò che dice TrackTitan. Puoi correggerlo da solo, senza toccare file:
+
+1. In **Setup installati** premi **Sposta** sul setup (solo setup HYMO).
+2. Nel popup scegli la pista e/o l'auto giuste e conferma. I file vengono spostati nella cartella LMU di quella pista e il record viene aggiornato. Se nella destinazione esiste già un file con lo stesso nome, non viene spostato nulla e ti viene spiegato perché.
+
+La scelta viene ricordata come **regola** per quel setup, quindi **gli aggiornamenti successivi dello stesso setup continuano a finire nel nuovo posto** invece di tornare dove dice TrackTitan. Viene salvato solo ciò che hai cambiato: se lo rimetti sulla pista e auto originali non resta nessuna regola. Le regole sono elencate in **Setup riallocati**, dove eliminarne una rimette il setup dov'era in origine (se la pista o l'auto originale non è più riconosciuta, non cambia nulla e te lo dice).
+
+Se usi **Solo Upload** o **Upload + Locale**, una regola su questo PC viene scritta anche nel `.metadata.json` dei pacchetti che pubblichi, così i tuoi PC in **Solo installazione** installano quel setup sulla pista/auto che hai scelto. Una regola impostata sul PC in Solo installazione stesso vince sempre su quella che arriva dallo share. Arriva sullo share quando il pacchetto di quel setup viene ricostruito, cioè quando TrackTitan lo aggiorna.
+
 ### Token che scadono
 
 I token TrackTitan scadono regolarmente. Quando succede l'app te lo dice con un popup **Autenticazione scaduta**: basta premere di nuovo **Ottieni automaticamente** nelle Impostazioni e rilanciare.
@@ -139,6 +152,8 @@ Le credenziali Dropbox invece non scadono: il refresh token si genera una volta 
 ### Setup aggiornati
 
 Quando TrackTitan pubblica una nuova versione di un setup che hai già, l'app se ne accorge e lo sostituisce — in LMU, e su Dropbox in Solo Upload e Upload + Locale. Non devi tenere traccia delle versioni tu.
+
+Viene tenuta solo l'**ultima versione** di un setup. Quando un archivio contiene più versioni degli stessi file (`HYMO 1.4.3 …`, `GO V1.4.3 …`) viene installata solo la più alta. E quando un setup torna da TrackTitan con un **nuovo id** (stessa auto, pista e layout, versione più recente), la copia più vecchia viene rimossa: da LMU se "elimina versione precedente" è attivo nelle impostazioni avanzate, e dal tuo Dropbox quando viene sostituita da un pacchetto più recente. Gli altri layout della stessa auto e pista non vengono toccati.
 
 ---
 
@@ -161,9 +176,11 @@ Per impostazione predefinita il tool gira in modalità **Diretta** (`full`) e fa
 
 Se usi Le Mans Ultimate su **più di un tuo PC**, le altre modalità ti permettono di spostare i setup tramite il **tuo Dropbox**, invece di estrarre i token e interrogare TrackTitan da ogni macchina:
 
-- **Solo Upload** (`master`) — gira sul PC con il tuo abbonamento TrackTitan. Scarica i setup, li reimpacchetta e li copia sul tuo Dropbox in `<cartella Dropbox>/<Auto>/<Pista>/HYMO-<pista>_<auto>_<id>_<timestamp>.zip`. Non tiene alcun database locale: capisce cosa pubblicare confrontando TrackTitan con ciò che c'è già nella cartella. Quando un setup viene aggiornato, il nuovo zip viene caricato per primo e solo dopo il vecchio viene eliminato.
+- **Solo Upload** (`master`) — gira sul PC con il tuo abbonamento TrackTitan. Scarica i setup, li reimpacchetta e li copia sul tuo Dropbox in `<cartella Dropbox>/v3/<Auto>/<Pista>/HYMO-<pista>_<auto>_<id>_<timestamp>.zip`. Non tiene alcun database locale: capisce cosa pubblicare confrontando TrackTitan con ciò che c'è già nella cartella. Quando un setup viene aggiornato, il nuovo zip viene caricato per primo e solo dopo il vecchio viene eliminato.
 - **Upload + Locale** (`dual`) — Solo Upload più l'installazione locale: ogni pacchetto viene scaricato una sola volta, pubblicato su Dropbox e installato in LMU su questo PC, e i setup installati vengono tracciati nel database locale. Servono token TrackTitan, una credenziale Dropbox in lettura/scrittura e la cartella LMU. Anche i caricamenti manuali vengono pubblicati e installati.
 - **Solo installazione** (`slave`) — gira sui tuoi altri PC. Elenca quella stessa cartella, salta ciò che il database locale ha già alla stessa versione o più recente, scarica il resto e lo installa. Ricostruisce i dettagli di ogni setup da un `.metadata.json` incluso nello zip, quindi una macchina in Solo installazione finisce con esattamente gli stessi record di una in Diretta.
+
+**Lo share è versionato.** Tutto sta in una sottocartella col nome della versione dello share (oggi `v3`) e ogni modalità legge e scrive solo lì dentro. Il numero sale solo quando una release cambia il formato dei pacchetti in modo che un'app più vecchia non lo capirebbe; parte così una cartella nuova e **vuota**: Solo Upload ripubblica tutto alla prossima esecuzione e i PC in Solo installazione non vedono nulla finché non ha finito. Gli archivi GO caricati a mano **non** vengono copiati automaticamente: copiali tu in Dropbox se ti servono ancora. Le cartelle delle versioni vecchie restano intatte e un'app più vecchia continua a usare la sua.
 
 Solo il lato TrackTitan è soggetto a rate limit (circa un setup ogni paio di secondi, quindi una prima esecuzione completa richiede sui 20–30 minuti). I caricamenti su Dropbox avvengono in parallelo in background e non si sommano a quel tempo.
 
@@ -285,7 +302,7 @@ I setup gestiti da questo tool in modo completo provengono da TrackTitan e sono 
 
 Dettagli:
 
-- Gli archivi GO vivono nella stessa struttura Dropbox di quelli HYMO, in `<cartella Dropbox>/<Auto>/<Pista>/`, con il prefisso `GO-` nel nome. Funziona anche trascinare uno zip in quella cartella a mano, purché il nome inizi per `GO`.
+- Gli archivi GO vivono nella stessa struttura Dropbox di quelli HYMO, in `<cartella Dropbox>/v3/<Auto>/<Pista>/`, con il prefisso `GO-` nel nome. Funziona anche trascinare uno zip in quella cartella a mano, purché il nome inizi per `GO`.
 - I file di telemetria MoTeC di un archivio GO (`.ld`/`.ldx`) vengono installati insieme ai suoi setup `.svm`, di proposito: GO li distribuisce insieme, quindi vengono copiati e ripuliti insieme.
 - GO non fornisce alcun segnale affidabile di "questo è cambiato", quindi ogni esecuzione in Solo installazione riscarica ogni archivio GO che trova. È previsto. Se poi venga effettivamente reinstallato dipende solo dal contenuto: l'app calcola un'impronta del download e salta la reinstallazione se non è cambiato nulla. Questo significa anche che un archivio può essere rinominato sul posto senza perdere lo storico di installazione: solo spostarlo in una cartella `<Auto>/<Pista>` diversa ne avvia uno nuovo e scollegato.
 - I setup GO compaiono nella tab **Setup installati** come tutti gli altri, con un piccolo badge **GO** accanto.
@@ -303,7 +320,7 @@ La mappatura delle auto contiene anche la classe di ogni vettura: è ciò che di
 | Cosa | Dove |
 | :--- | :--- |
 | Impostazioni, credenziali, associazioni manuali (`settings.db`) | `%LOCALAPPDATA%\lmu-setup-manager` |
-| Registro dei setup installati (`data.db`) | `%LOCALAPPDATA%\lmu-setup-manager` |
+| Registro dei setup installati e delle tue regole **Sposta** (`data.db`) | `%LOCALAPPDATA%\lmu-setup-manager` |
 | File di log | `logs\` accanto all'`.exe` (uno al giorno, i vecchi vengono eliminati da soli) |
 | Download temporanei | `downloads\` accanto all'`.exe` |
 
@@ -327,7 +344,7 @@ In **Impostazioni → Impostazioni avanzate** (richiuse di default). Ogni campo 
 
 In fondo alle **Impostazioni**, protetta da una conferma con conto alla rovescia:
 
-- **Pulisci setup Dropbox** — elimina tutti i setup presenti nella tua cartella Dropbox condivisa. Non tocca nulla in locale.
+- **Pulisci setup Dropbox** — elimina tutti i setup presenti nella cartella della versione corrente del tuo Dropbox condiviso (`v3`). Le altre cartelle di versione e tutto ciò che è in locale non vengono toccati.
 - **Ripristina impostazioni di fabbrica** — elimina tutti i setup installati dall'app più tutti i dati dell'applicazione (impostazioni, credenziali, database). Il tuo Dropbox resta intatto.
 
 Entrambe le operazioni sono irreversibili.
