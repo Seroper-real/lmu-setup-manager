@@ -102,9 +102,16 @@ class SlaveManager:
         # placeholder "-HYMO" name - recorded for the end-of-run correction
         # dialog instead. Checked before START is even emitted, so a fully
         # ignored setup never appears in the activity log at all.
-        car_name: Optional[str] = self.setup_manager.car_manager.get_car_name(setup.car)
+        # A re-assignment (this machine's own, or the publisher's recorded in the
+        # package metadata) replaces the API's track/car: it names official
+        # entries already, so there is nothing left to match for that part.
+        local_track, local_car = self.database.fetch_pins(setup.id)
+        shared_track, shared_car = setup.share_override
+        pinned_track: Optional[str] = local_track or shared_track
+        pinned_car: Optional[str] = local_car or shared_car
+        car_name: Optional[str] = pinned_car or self.setup_manager.car_manager.get_car_name(setup.car, f"{setup.track} {setup.title}")
         car_matched: bool = car_name is not None
-        track_matched = self.setup_manager.track_manager.get_track_folder_name(setup.track) is not None
+        track_matched = pinned_track is not None or self.setup_manager.track_manager.get_track_folder_name(setup.track) is not None
         if not car_matched or not track_matched:
             log.warning(f"Setup not matched, skipping: {setup.track} - {setup.car}")
             self.unmatched.record(

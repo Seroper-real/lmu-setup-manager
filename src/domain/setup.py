@@ -57,9 +57,20 @@ class RemoteSetup:
     ts: int
 
 
+# Key under which a publisher records its own track/car re-assignment for a setup
+# (see Setup.publish_override / SetupManager.move_setup) in the package's
+# .metadata.json. Absent from TrackTitan's own JSON, so it never collides.
+OVERRIDE_METADATA_KEY: str = "hymoOverride"
+
+
 class Setup:
     def __init__(self, data: dict, sandbox: bool = False):
         self.data = data
+        # Set by MasterManager when the publisher moved this setup to another
+        # track/car locally: {"track": ..., "car": ...} (official names, either
+        # may be absent). Embedded in the package's metadata only - never merged
+        # into `data`, which is what an install records as api_data.
+        self.publish_override: Optional[dict[str, str]] = None
         # Set when built from the mock TrackTitan catalog (MOCK_TRACKTITAN) -
         # see remote_filename. Never true for a real TrackTitan setup, so real
         # uploads are byte-for-byte unaffected.
@@ -73,6 +84,25 @@ class Setup:
     @property
     def id(self) -> str:
         return self.data["id"]
+
+    @property
+    def share_override(self) -> tuple[Optional[str], Optional[str]]:
+        """(track, car) official names a publisher recorded in the package this
+        setup was rebuilt from; (None, None) for a plain TrackTitan setup."""
+        raw = self.data.get(OVERRIDE_METADATA_KEY)
+        if not isinstance(raw, dict):
+            return None, None
+        track, car = raw.get("track"), raw.get("car")
+        return (track if isinstance(track, str) and track else None,
+                car if isinstance(car, str) and car else None)
+
+    @property
+    def metadata_payload(self) -> dict:
+        """What goes into a published package's .metadata.json: the TrackTitan
+        JSON, plus the publisher's re-assignment when there is one."""
+        if not self.publish_override:
+            return self.data
+        return {**self.data, OVERRIDE_METADATA_KEY: self.publish_override}
     
     @property
     def title(self) -> str:

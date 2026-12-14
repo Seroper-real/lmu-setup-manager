@@ -279,6 +279,42 @@ class Api:
             "setupType": setup.setup_type,
         }
 
+    def move_setup(self, setup_id: str, track: str, car: str) -> dict[str, object]:
+        """"Sposta" action on an installed HYMO setup: re-assigns it to another
+        official track/car (see SetupManager.move_setup). `track`/`car` are
+        the official names offered by get_track_options/get_car_options."""
+        return self._build_setup_manager().move_setup(setup_id, track, car)
+
+    def list_manual_assignments(self) -> list[dict[str, object]]:
+        """Every installed setup carrying a local re-assignment rule (set by
+        move_setup), for the "Assegnazioni manuali" view: what it was originally,
+        and what the rule makes it."""
+        from domain.setup_db import SetupDb
+
+        setup_manager = self._build_setup_manager()
+        rows: list[dict[str, object]] = []
+        for s in SetupDb().fetch_all_installed_setups():
+            if not s.pinned_track and not s.pinned_car:
+                continue
+            original_track, original_car = setup_manager.original_identity(s)
+            rows.append({
+                "setupId": s.setup_id,
+                "title": s.api_data.get("title", "") if isinstance(s.api_data, dict) else "",
+                "track": s.track,
+                "car": s.car,
+                "originalTrack": original_track,
+                "originalCar": original_car,
+                "trackPinned": bool(s.pinned_track),
+                "carPinned": bool(s.pinned_car),
+                "fileCount": len(s.file_names),
+            })
+        return sorted(rows, key=lambda r: (str(r["track"]), str(r["car"])))
+
+    def delete_manual_assignment(self, setup_id: str) -> dict[str, object]:
+        """Deletes a setup's re-assignment rule and moves the setup back to where
+        its original identity says (SetupManager.clear_assignment)."""
+        return self._build_setup_manager().clear_assignment(setup_id)
+
     def delete_setup(self, setup_id: str) -> dict[str, object]:
         from domain.setup_db import SetupDb
         from processing.car_manager import CarManager

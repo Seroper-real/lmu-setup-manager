@@ -1,3 +1,5 @@
+from typing import Optional
+
 import pytest
 
 from domain.go_setup import RemoteGoSetup, is_go_zip_name, looks_like_go_name, parse_go_entry
@@ -130,3 +132,21 @@ def test_filter_returns_new_list_when_no_versions():
 def test_filter_same_name_in_different_dirs_both_kept():
     files = [Path("x/GO V1.4.3 a.svm"), Path("y/GO V1.4.3 a.svm"), Path("x/GO V1.0.0 a.svm")]
     assert filter_latest_go_version(files) == files[:2]
+
+
+@pytest.mark.parametrize("name, expected", [
+    ("HYMO 1.3.3 TR010 IMO CQ.svm", (1, 3, 3)),
+    ("hymo 1.10.0 x.svm", (1, 10, 0)),
+    ("HYMO TR010 IMO CQ.svm", None),
+])
+def test_parse_hymo_version(name, expected):
+    assert parse_go_version(name) == expected
+
+
+@pytest.mark.parametrize("name, expected", [
+    ("HYMO2 1.4 499P DAY CQ.svm", (1, 4)),
+    ("HYMO2 1.4.1 07 ELMS LM CQ.svm", (1, 4, 1)),
+    ("HYMO_488_Monza_eQ.svm", None),
+])
+def test_parse_version_accepts_any_hymo_prefixed_brand(name: str, expected: Optional[tuple[int, ...]]) -> None:
+    assert parse_go_version(name) == expected

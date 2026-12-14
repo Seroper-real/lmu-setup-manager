@@ -74,6 +74,7 @@ class DualManager(MasterManager):
             on_progress=on_progress,
             cancel_event=cancel_event,
             unmatched=unmatched,
+            pins_provider=database.fetch_pins,
         )
         self.setup_manager: SetupManager = setup_manager
         self.database: SetupDb = database

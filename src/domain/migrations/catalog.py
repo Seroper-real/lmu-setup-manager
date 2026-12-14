@@ -28,6 +28,18 @@ def _migration_baseline(conn: sqlite3.Connection) -> None:
     """)
 
 
+def _migration_pinned_identity(conn: sqlite3.Connection) -> None:
+    """Per-setup identity override set by the "move setup" GUI action. NULL =
+    follow the TrackTitan/mapping.json resolution as usual. Kept in the row
+    itself (not in manual_mappings, which re-maps every setup sharing a raw
+    API string) so a re-download of the same setup id lands in the same place."""
+    existing: set[str] = {row[1] for row in conn.execute("PRAGMA table_info(installed_setups)")}
+    for column in ("pinned_track", "pinned_car"):
+        if column not in existing:
+            conn.execute(f"ALTER TABLE installed_setups ADD COLUMN {column} TEXT")
+
+
 CATALOG: list[Migration] = [
     Migration("2.0.0", "Baseline schema (installed_setups)", _migration_baseline),
+    Migration("2.1.0", "Per-setup pinned track/car (installed_setups)", _migration_pinned_identity),
 ]

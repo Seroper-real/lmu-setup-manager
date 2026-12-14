@@ -26,6 +26,10 @@ class InstalledSetup:
     matched_track_id: str | None
     sha256: str | None
     setup_type: str
+    # Official names chosen through the GUI's "move setup" action; None = follow
+    # the normal mapping. They survive re-installs of the same setup id.
+    pinned_track: str | None = None
+    pinned_car: str | None = None
 
     @staticmethod
     def from_row(row: tuple) -> "InstalledSetup":
@@ -44,6 +48,8 @@ class InstalledSetup:
             matched_track_id=row[11],
             sha256=row[12],
             setup_type=row[13],
+            pinned_track=row[14],
+            pinned_car=row[15],
         )
     
 class SetupDb:
@@ -136,15 +142,27 @@ class SetupDb:
                         installation_folder = ?,
                         matched_track_id = ?,
                         sha256 = ?,
-                        setup_type = ?
+                        setup_type = ?,
+                        pinned_track = ?,
+                        pinned_car = ?
                     WHERE setup_id = ?
                     """
             self.conn.execute(query, (
                 setup.track, setup.car, setup.install_date, setup.setup_last_update,
                 setup.hotlap_link, json.dumps(setup.api_data), json.dumps(setup.file_names),
                 int(setup.track_found), setup.installation_base_path, setup.installation_folder,
-                setup.matched_track_id, setup.sha256, setup.setup_type, setup.setup_id
+                setup.matched_track_id, setup.sha256, setup.setup_type,
+                setup.pinned_track, setup.pinned_car, setup.setup_id
             ))
+
+    def fetch_pins(self, setup_id: str) -> tuple[str | None, str | None]:
+        """(pinned_track, pinned_car) for `setup_id`, or (None, None) when the
+        row is absent or never moved. add_installed_setup's upsert deliberately
+        leaves these two columns alone, so they outlive a re-install."""
+        row = self.conn.execute(
+            "SELECT pinned_track, pinned_car FROM installed_setups WHERE setup_id = ?", (setup_id,),
+        ).fetchone()
+        return (row[0], row[1]) if row else (None, None)
 
     def fetch_setup_files(self,setup_id: str) -> list[str]:
         cursor = self.conn.cursor()
@@ -217,6 +235,26 @@ class SetupDb:
         except Exception as e:
             log.error(f"Error fetching installed {setup_type} setup for {car}/{track}: {e}")
             return None
+        finally:
+            cursor.close()
+
+    def fetch_other_setups_in_folder(
+        self, setup_id: str, installation_base_path: str, installation_folder: str, setup_type: str,
+    ) -> list[InstalledSetup]:
+        """Rows other than `setup_id` installed into the same LMU folder with the
+        same setup_type - used to retire superseded versions of a setup whose
+        TrackTitan id changed (a new id for the same car/track/layout)."""
+        cursor = self.conn.cursor()
+        try:
+            cursor.execute(
+                "SELECT * FROM installed_setups WHERE setup_id != ? AND installation_base_path = ? "
+                "AND installation_folder = ? AND setup_type = ?",
+                (setup_id, installation_base_path, installation_folder, setup_type),
+            )
+            return [InstalledSetup.from_row(row) for row in cursor.fetchall()]
+        except Exception as e:
+            log.error(f"Error fetching setups in {installation_folder}: {e}")
+            return []
         finally:
             cursor.close()
 
